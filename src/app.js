@@ -42,5 +42,11 @@ app.use(
   authorize("RECEPTIONIST"),
   receptionistAppointmentsRoute,
 );
+app.use(
+  "/api/patients",
+  authMiddleware,
+  authorize("PATIENT"),
+  consultationRoute,
+);
 
 export default app;
