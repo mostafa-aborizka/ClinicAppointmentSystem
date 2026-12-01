@@ -97,7 +97,8 @@ model Appointment {
   status AppointmentStatus
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
-  
+  consultation Consultation?
+
   patient User @relation("patientAppointments", fields: [patientId], references: [id])
   doctor User @relation("doctorAppointments", fields: [doctorId], references: [id])
   rescheduleRequests RescheduleRequest[]
@@ -116,4 +117,17 @@ model RescheduleRequest {
 
   appointment Appointment @relation(fields: [appointmentId], references: [id])
   reviewedBy User? @relation("RescheduleReviewer", fields: [reviewedById], references: [id])
+}
+
+model Consultation {
+  id Int @id @default(autoincrement())
+  appointmentId Int @unique
+  diagnosis String 
+  notes String 
+  prescription String? 
+  requestedTests String?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  appointment Appointment @relation(fields: [appointmentId], references: [id])
 }

@@ -11,6 +11,7 @@ import rescheduleRequestsRoute from "./routes/rescheduleRequests.js";
 import doctorAppointmentsRoute from "./routes/doctorAppointments.js";
 import receptionistAppointmentsRoute from "./routes/receptionistAppointments.js";
 import checkInRoute from "./routes/checkIn.js";
+import consultationRoute from "./routes/consultations.js";
 const app = express();
 
 app.use(express.json());
@@ -26,6 +27,7 @@ const appointmentApi = express.Router();
 appointmentApi.use(authMiddleware);
 appointmentApi.use(appointmentsRoute);
 appointmentApi.use(checkInRoute);
+appointmentApi.use(consultationRoute);
 app.use("/api/appointments", appointmentApi);
 
 app.use(
