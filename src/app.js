@@ -1,5 +1,4 @@
 import express from "express";
-import prisma from "./config/prisma.js";
 import doctorsRoute from "./routes/doctors.js";
 import schedulesRoute from "./routes/schedules.js";
 import slotsRoute from "./routes/slots.js";
