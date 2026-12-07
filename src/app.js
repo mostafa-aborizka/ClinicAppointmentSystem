@@ -1,5 +1,6 @@
 import express from "express";
 import prisma from "./config/prisma.js";
+import helmet from "helmet";
 import doctorsRoute from "./routes/doctors.js";
 import schedulesRoute from "./routes/schedules.js";
 import slotsRoute from "./routes/slots.js";
@@ -13,8 +14,9 @@ import receptionistAppointmentsRoute from "./routes/receptionistAppointments.js"
 import checkInRoute from "./routes/checkIn.js";
 import consultationRoute from "./routes/consultations.js";
 const app = express();
-
+app.use(helmet());
 app.use(express.json());
+
 app.get("/health", (req, res) => {
   res.status(200).json({
     status: "success",
