@@ -1,4 +1,5 @@
 import express from "express";
+import prisma from "./config/prisma.js";
 import doctorsRoute from "./routes/doctors.js";
 import schedulesRoute from "./routes/schedules.js";
 import slotsRoute from "./routes/slots.js";
@@ -14,6 +15,29 @@ import consultationRoute from "./routes/consultations.js";
 const app = express();
 
 app.use(express.json());
+app.get("/health", (req, res) => {
+  res.status(200).json({
+    status: "success",
+    message: "API is running",
+  });
+});
+app.get("/health/db", async (req, res) => {
+  try {
+    await prisma.$queryRaw`SELECT 1`;
+
+    res.status(200).json({
+      status: "success",
+      message: "Database connection is healthy",
+    });
+  } catch (error) {
+    console.error("Database health check failed", error);
+
+    res.status(503).json({
+      status: "error",
+      message: "Database connection failed",
+    });
+  }
+});
 app.use("/api/doctors", doctorsRoute, schedulesRoute, slotsRoute);
 app.use("/api/auth", authRoute);
 app.use(

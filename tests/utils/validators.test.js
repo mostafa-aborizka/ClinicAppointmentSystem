@@ -39,18 +39,18 @@ test("timePattern should return true for a valid time", () => {
 });
 
 test("timePattern should return true for a valid time", () => {
-  assert.equal(timePattern.test("00:00"), true);
-});
-
-test("timePattern should return true for a valid time", () => {
   assert.equal(timePattern.test("23:59"), true);
 });
 
-test("timePattern should return false for an invalid time", () => {
+test("timePattern should accept midnight", () => {
+  assert.equal(timePattern.test("00:00"), true);
+});
+
+test("timePattern should reject hours greater than 23", () => {
   assert.equal(timePattern.test("24:00"), false);
 });
 
-test("timePattern should return false for an invalid time", () => {
+test("timePattern should reject minutes greater than 59", () => {
   assert.equal(timePattern.test("12:60"), false);
 });
 
