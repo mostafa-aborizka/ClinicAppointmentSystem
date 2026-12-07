@@ -1,6 +1,9 @@
 import express from "express";
+import { env } from "./config/env.js";
 import prisma from "./config/prisma.js";
+import cors from "cors";
 import helmet from "helmet";
+import { apiLimiter, authLimiter } from "./middleware/rateLimiters.js";
 import doctorsRoute from "./routes/doctors.js";
 import schedulesRoute from "./routes/schedules.js";
 import slotsRoute from "./routes/slots.js";
@@ -15,8 +18,14 @@ import checkInRoute from "./routes/checkIn.js";
 import consultationRoute from "./routes/consultations.js";
 const app = express();
 app.use(helmet());
+app.use(
+  cors({
+    origin: env.clientOrigin,
+  }),
+);
 app.use(express.json());
-
+app.use("/api/auth", authLimiter);
+app.use("/api", apiLimiter);
 app.get("/health", (req, res) => {
   res.status(200).json({
     status: "success",

@@ -1,4 +1,5 @@
 import jwt from "jsonwebtoken";
+import { env } from "../config/env.js";
 const roles = ["PATIENT", "DOCTOR", "RECEPTIONIST", "ADMIN"];
 
 function authMiddleware(req, res, next) {
@@ -10,7 +11,7 @@ function authMiddleware(req, res, next) {
     });
   }
   const token = authHeader.split(" ")[1];
-  jwt.verify(token, process.env.JWT_SECRET, (err, decoded) => {
+  jwt.verify(token, env.jwtSecret, (err, decoded) => {
     if (
       err ||
       !decoded.sub ||

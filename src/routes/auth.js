@@ -3,6 +3,7 @@ import prisma from "../config/prisma.js";
 import { Prisma } from "../../generated/prisma/client.ts";
 import bcrypt from "bcryptjs";
 import jwt from "jsonwebtoken";
+import { env } from "../config/env.js";
 
 const router = express.Router();
 
@@ -130,7 +131,7 @@ router.post("/login", async (req, res) => {
         sub: String(user.id),
         role: user.role,
       },
-      process.env.JWT_SECRET,
+      env.jwtSecret,
       { expiresIn: "1h" },
     );
     return res.status(200).json({
