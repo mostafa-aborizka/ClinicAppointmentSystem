@@ -6,7 +6,8 @@
   "scripts": {
     "start": "tsx src/server.js",
     "dev": "tsx watch src/server.js",
-    "test": "node --import=tsx --env-file=.env.test --test"
+    "test": "node --import=tsx --env-file=.env.test --test",
+    "migrate:deploy": "prisma migrate deploy"
   },
   "keywords": [],
   "type": "module",
