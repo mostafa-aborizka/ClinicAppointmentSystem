@@ -12,7 +12,6 @@ router.get("/", async (req, res) => {
       select: {
         id: true,
         name: true,
-        email: true,
       },
     });
     res.json({ data: doctors });
@@ -39,7 +38,6 @@ router.get("/:id", async (req, res) => {
       select: {
         id: true,
         name: true,
-        email: true,
       },
     });
     if (!doctor) {
