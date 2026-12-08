@@ -4,6 +4,7 @@ import prisma from "./config/prisma.js";
 import cors from "cors";
 import helmet from "helmet";
 import { apiLimiter, authLimiter } from "./middleware/rateLimiters.js";
+import adminRoute from "./routes/admin.js";
 import doctorsRoute from "./routes/doctors.js";
 import schedulesRoute from "./routes/schedules.js";
 import slotsRoute from "./routes/slots.js";
@@ -49,6 +50,7 @@ app.get("/health/db", async (req, res) => {
     });
   }
 });
+app.use("/api/admin", authMiddleware, authorize("ADMIN"), adminRoute);
 app.use("/api/doctors", doctorsRoute, schedulesRoute, slotsRoute);
 app.use("/api/auth", authRoute);
 app.use(
