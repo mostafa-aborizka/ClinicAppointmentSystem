@@ -17,6 +17,8 @@ import doctorAppointmentsRoute from "./routes/doctorAppointments.js";
 import receptionistAppointmentsRoute from "./routes/receptionistAppointments.js";
 import checkInRoute from "./routes/checkIn.js";
 import consultationRoute from "./routes/consultations.js";
+import appointmentReviewRoute from "./routes/appointmentReview.js";
+
 const app = express();
 app.use(helmet());
 app.use(
@@ -63,6 +65,7 @@ const appointmentApi = express.Router();
 appointmentApi.use(authMiddleware);
 appointmentApi.use(appointmentsRoute);
 appointmentApi.use(checkInRoute);
+appointmentApi.use(appointmentReviewRoute);
 appointmentApi.use(consultationRoute);
 app.use("/api/appointments", appointmentApi);
 
