@@ -2,90 +2,103 @@ import express from "express";
 import prisma from "../config/prisma.js";
 import { timePattern, isValidDate } from "../utils/validators.js";
 import { validDays } from "../constants/days.js";
+import authMiddleware from "../middleware/authMiddleware.js";
+import authorize from "../middleware/authorize.js";
 
 const router = express.Router();
 
 const exceptionType = ["UNAVAILABLE", "EXTRA_WORKING_DAY"];
 
-router.post("/:id/schedules", async (req, res) => {
-  const id = Number(req.params.id);
-  const { dayOfWeek, startTime, endTime } = req.body;
-  if (!Number.isInteger(id) || id <= 0) {
-    return res.status(400).json({
-      status: "error",
-      message: "Invalid doctor id",
-    });
-  }
-  if (
-    !validDays.includes(dayOfWeek) ||
-    typeof startTime !== "string" ||
-    typeof endTime !== "string" ||
-    !timePattern.test(startTime) ||
-    !timePattern.test(endTime)
-  ) {
-    return res.status(400).json({
-      status: "error",
-      message: "invalid schedule values",
-    });
-  }
-  if (startTime >= endTime) {
-    return res.status(400).json({
-      status: "error",
-      message: "End time must be later than start time",
-    });
-  }
-  try {
-    const doctor = await prisma.user.findFirst({
-      where: {
-        id: id,
-        role: "DOCTOR",
-      },
-    });
-    if (!doctor) {
-      return res.status(404).json({
+router.post(
+  "/:id/schedules",
+  authMiddleware,
+  authorize("DOCTOR", "RECEPTIONIST"),
+  async (req, res) => {
+    const id = Number(req.params.id);
+    if (req.user.role === "DOCTOR" && req.user.id !== id) {
+      return res.status(403).json({
         status: "error",
-        message: "Doctor was not found",
+        message: "You can only manage your own schedule",
       });
     }
-    const schedules = await prisma.doctorSchedule.findMany({
-      where: {
-        doctorId: id,
-      },
-      select: {
-        dayOfWeek: true,
-        startTime: true,
-        endTime: true,
-      },
-    });
-    const hasConflict = schedules.some(
-      schedule =>
-        schedule.dayOfWeek === dayOfWeek &&
-        startTime < schedule.endTime &&
-        endTime > schedule.startTime,
-    );
-    if (hasConflict) {
-      return res.status(409).json({
+    const { dayOfWeek, startTime, endTime } = req.body;
+    if (!Number.isInteger(id) || id <= 0) {
+      return res.status(400).json({
         status: "error",
-        message: "Conflicting schedule",
+        message: "Invalid doctor id",
       });
     }
-    const newSchedule = await prisma.doctorSchedule.create({
-      data: {
-        doctorId: id,
-        dayOfWeek,
-        startTime,
-        endTime,
-      },
-    });
-    res.status(201).json({ data: newSchedule });
-  } catch (error) {
-    console.error("Failed to create schedule", error);
-    res.status(500).json({
-      status: "error",
-      message: "Internal server error",
-    });
-  }
-});
+    if (
+      !validDays.includes(dayOfWeek) ||
+      typeof startTime !== "string" ||
+      typeof endTime !== "string" ||
+      !timePattern.test(startTime) ||
+      !timePattern.test(endTime)
+    ) {
+      return res.status(400).json({
+        status: "error",
+        message: "invalid schedule values",
+      });
+    }
+    if (startTime >= endTime) {
+      return res.status(400).json({
+        status: "error",
+        message: "End time must be later than start time",
+      });
+    }
+    try {
+      const doctor = await prisma.user.findFirst({
+        where: {
+          id: id,
+          role: "DOCTOR",
+        },
+      });
+      if (!doctor) {
+        return res.status(404).json({
+          status: "error",
+          message: "Doctor was not found",
+        });
+      }
+      const schedules = await prisma.doctorSchedule.findMany({
+        where: {
+          doctorId: id,
+        },
+        select: {
+          dayOfWeek: true,
+          startTime: true,
+          endTime: true,
+        },
+      });
+      const hasConflict = schedules.some(
+        schedule =>
+          schedule.dayOfWeek === dayOfWeek &&
+          startTime < schedule.endTime &&
+          endTime > schedule.startTime,
+      );
+      if (hasConflict) {
+        return res.status(409).json({
+          status: "error",
+          message: "Conflicting schedule",
+        });
+      }
+      const newSchedule = await prisma.doctorSchedule.create({
+        data: {
+          doctorId: id,
+          dayOfWeek,
+          startTime,
+          endTime,
+        },
+      });
+      res.status(201).json({ data: newSchedule });
+    } catch (error) {
+      console.error("Failed to create schedule", error);
+      res.status(500).json({
+        status: "error",
+        message: "Internal server error",
+      });
+    }
+  },
+);
 
 router.get("/:id/schedules", async (req, res) => {
   const id = Number(req.params.id);
@@ -128,68 +141,79 @@ router.get("/:id/schedules", async (req, res) => {
     });
   }
 });
-router.post("/:id/exceptions", async (req, res) => {
-  const id = Number(req.params.id);
-  const { date, startTime, endTime, type } = req.body;
-  if (!Number.isInteger(id) || id <= 0) {
-    return res.status(400).json({
-      status: "error",
-      message: "Invalid doctor id",
-    });
-  }
-  const hasStartTime =
-    startTime !== undefined && startTime !== null && startTime !== "";
-  const hasEndTime =
-    endTime !== undefined && endTime !== null && endTime !== "";
-
-  if (
-    !exceptionType.includes(type) ||
-    !isValidDate(date) ||
-    (type === "UNAVAILABLE" && hasStartTime !== hasEndTime) ||
-    (type === "EXTRA_WORKING_DAY" && (!hasStartTime || !hasEndTime)) ||
-    (hasStartTime &&
-      (typeof startTime !== "string" || !timePattern.test(startTime))) ||
-    (hasEndTime &&
-      (typeof endTime !== "string" || !timePattern.test(endTime))) ||
-    (hasStartTime && hasEndTime && startTime >= endTime)
-  ) {
-    return res.status(400).json({
-      status: "error",
-      message: "Invalid exception values",
-    });
-  }
-  try {
-    const doctor = await prisma.user.findFirst({
-      where: {
-        id: id,
-        role: "DOCTOR",
-      },
-    });
-    if (!doctor) {
-      return res.status(404).json({
+router.post(
+  "/:id/exceptions",
+  authMiddleware,
+  authorize("DOCTOR", "RECEPTIONIST"),
+  async (req, res) => {
+    const id = Number(req.params.id);
+    if (req.user.role === "DOCTOR" && req.user.id !== id) {
+      return res.status(403).json({
         status: "error",
-        message: "Doctor was not found",
+        message: "You can only manage your own schedule",
       });
     }
-    const exceptionDate = new Date(`${date}T00:00:00.000Z`);
-    const exception = await prisma.scheduleException.create({
-      data: {
-        doctorId: id,
-        type,
-        date: exceptionDate,
-        startTime,
-        endTime,
-      },
-    });
-    res.status(201).json({ data: exception });
-  } catch (error) {
-    console.error("Failed to create exception", error);
-    res.status(500).json({
-      status: "error",
-      message: "Internal server error",
-    });
-  }
-});
+    const { date, startTime, endTime, type } = req.body;
+    if (!Number.isInteger(id) || id <= 0) {
+      return res.status(400).json({
+        status: "error",
+        message: "Invalid doctor id",
+      });
+    }
+    const hasStartTime =
+      startTime !== undefined && startTime !== null && startTime !== "";
+    const hasEndTime =
+      endTime !== undefined && endTime !== null && endTime !== "";
+
+    if (
+      !exceptionType.includes(type) ||
+      !isValidDate(date) ||
+      (type === "UNAVAILABLE" && hasStartTime !== hasEndTime) ||
+      (type === "EXTRA_WORKING_DAY" && (!hasStartTime || !hasEndTime)) ||
+      (hasStartTime &&
+        (typeof startTime !== "string" || !timePattern.test(startTime))) ||
+      (hasEndTime &&
+        (typeof endTime !== "string" || !timePattern.test(endTime))) ||
+      (hasStartTime && hasEndTime && startTime >= endTime)
+    ) {
+      return res.status(400).json({
+        status: "error",
+        message: "Invalid exception values",
+      });
+    }
+    try {
+      const doctor = await prisma.user.findFirst({
+        where: {
+          id: id,
+          role: "DOCTOR",
+        },
+      });
+      if (!doctor) {
+        return res.status(404).json({
+          status: "error",
+          message: "Doctor was not found",
+        });
+      }
+      const exceptionDate = new Date(`${date}T00:00:00.000Z`);
+      const exception = await prisma.scheduleException.create({
+        data: {
+          doctorId: id,
+          type,
+          date: exceptionDate,
+          startTime,
+          endTime,
+        },
+      });
+      res.status(201).json({ data: exception });
+    } catch (error) {
+      console.error("Failed to create exception", error);
+      res.status(500).json({
+        status: "error",
+        message: "Internal server error",
+      });
+    }
+  },
+);
 
 router.get("/:id/exceptions", async (req, res) => {
   const id = Number(req.params.id);
