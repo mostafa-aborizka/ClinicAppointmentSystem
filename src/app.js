@@ -18,8 +18,10 @@ import receptionistAppointmentsRoute from "./routes/receptionistAppointments.js"
 import checkInRoute from "./routes/checkIn.js";
 import consultationRoute from "./routes/consultations.js";
 import appointmentReviewRoute from "./routes/appointmentReview.js";
+import docsRouter from "./docs/docsRouter.js";
 
 const app = express();
+app.use(docsRouter);
 app.use(helmet());
 app.use(
   cors({

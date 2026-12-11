@@ -169,6 +169,15 @@ npm test
 
 The suite covers authentication and role checks, booking and listing appointments, the confirm, decline, no-show, reschedule, check-in, completion and consultation workflows, a concurrency test for simultaneous status changes, admin staff creation, and unit tests for the time and validation helpers.
 
+## API documentation
+
+Interactive docs (Swagger UI) are served by the app itself, so they are available wherever the API runs:
+
+- `http://localhost:3000/api-docs` — browse and try every endpoint. Log in with `POST /api/auth/login`, click **Authorize** and paste the token.
+- `http://localhost:3000/api-docs.json` — the raw OpenAPI 3 spec, for Postman, code generators or other tooling.
+
+The spec is hand-written in [`src/docs/openapi.yaml`](src/docs/openapi.yaml) and validated in the test suite, so a broken spec fails `npm test`. The docs routes use a relaxed Content-Security-Policy (Swagger UI needs inline scripts); every other route keeps the full helmet defaults.
+
 ## API reference
 
 All endpoints are under the base URL (for example `http://localhost:3000`). Protected endpoints expect an `Authorization: Bearer <token>` header, where the token comes from `POST /api/auth/login`. Request and response bodies are JSON. Errors look like `{ "status": "error", "message": "..." }`.
