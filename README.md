@@ -9,6 +9,12 @@
 ![Prisma 7](https://img.shields.io/badge/Prisma-7-2D3748?logo=prisma)
 ![Docker](https://img.shields.io/badge/Docker-ready-2496ED?logo=docker&logoColor=white)
 
+## Live demo
+
+**[Open the interactive API docs (Swagger UI)](https://clinicappointmentsystem-4aaf4.containers.snapdeploy.app/api-docs)**
+
+The API is deployed on a free tier with a Neon PostgreSQL database, so the first request after a quiet period can take up to a minute while the container wakes up. To try it, register a patient with `POST /api/auth/register`, log in with `POST /api/auth/login`, click **Authorize** and paste the token, then try `GET /api/doctors`.
+
 ## Highlights
 
 - **Role-based access control.** JWT authentication with four roles (patient, doctor, receptionist, admin). Ownership is enforced too: a doctor can only act on their own appointments, and a patient only sees their own records.
@@ -173,8 +179,8 @@ The suite covers authentication and role checks, booking and listing appointment
 
 Interactive docs (Swagger UI) are served by the app itself, so they are available wherever the API runs:
 
-- `http://localhost:3000/api-docs` — browse and try every endpoint. Log in with `POST /api/auth/login`, click **Authorize** and paste the token.
-- `http://localhost:3000/api-docs.json` — the raw OpenAPI 3 spec, for Postman, code generators or other tooling.
+- [Live docs](https://clinicappointmentsystem-4aaf4.containers.snapdeploy.app/api-docs) or `http://localhost:3000/api-docs` locally: browse and try every endpoint. Log in with `POST /api/auth/login`, click **Authorize** and paste the token.
+- (https://clinicappointmentsystem-4aaf4.containers.snapdeploy.app/api-docs.json) or `http://localhost:3000/api-docs.json` — the raw OpenAPI 3 spec, for Postman, code generators or other tooling.
 
 The spec is hand-written in [`src/docs/openapi.yaml`](src/docs/openapi.yaml) and validated in the test suite, so a broken spec fails `npm test`. The docs routes use a relaxed Content-Security-Policy (Swagger UI needs inline scripts); every other route keeps the full helmet defaults.
 
