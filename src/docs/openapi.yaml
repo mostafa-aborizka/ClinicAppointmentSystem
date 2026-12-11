@@ -25,6 +25,8 @@ info:
     name: MIT
     url: https://opensource.org/licenses/MIT
 servers:
+  - url: /
+    description: Current host
   - url: http://localhost:3000
     description: Local development
 tags:
